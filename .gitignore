@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.checks/
+.DS_Store
+*.log
+.vercel/
+.env
+.env.*
+
+# Local planning notes and captures
+/PLAN.md
+/LOG.md
+/reviews/

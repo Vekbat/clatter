@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f6ed">
+  <link rel="icon" href="/mark.svg">
+  <title>Clatter · Pegboard workshop</title>
+</head>
+<body>
+  <main id="app">
+    <header>
+      <h1><img src="/mark.svg" alt="">Clatter</h1>
+      <button id="boards" aria-haspopup="menu" title="Choose a board"><i data-icon="boards"></i><span id="board-name">Boards</span><i data-icon="down"></i></button>
+      <span id="hint" aria-live="polite">Drag a piece from the tray, or pick one and click the board.</span>
+      <div class="actions">
+        <div id="editbar">
+        <button id="undo" aria-label="Undo" title="Undo edit (⌘ Z)" disabled><i data-icon="undo"></i><span>Undo</span></button>
+        <button id="reset" aria-label="Reset to your last arrangement" title="Play again from your last arrangement"><i data-icon="reset"></i><span>Reset</span></button>
+        <span class="separator"></span>
+        <button id="gravity" aria-label="Gravity" aria-pressed="true" title="Toggle gravity"><i data-icon="gravity"></i><span>Gravity</span><b></b></button>
+        </div>
+        <button id="mute" title="Mute" aria-label="Mute"><i data-icon="sound"></i></button>
+        <button id="file" aria-label="Board files" title="Board files" aria-haspopup="menu"><i data-icon="file"></i><span>Files</span></button>
+      </div>
+    </header>
+    <section id="workshop">
+      <aside aria-label="Tray">
+        <section id="pieces"><h2>Add a piece</h2><div class="rack"></div></section>
+        <section id="adjust">
+          <div id="sizes" role="group" aria-label="Size">
+            <button data-size="0" title="Small" aria-label="Small">S</button>
+            <button data-size="1" title="Medium" aria-label="Medium" aria-pressed="true">M</button>
+            <button data-size="2" title="Large" aria-label="Large">L</button>
+          </div>
+          <button id="rotate" title="Rotate 15° (R, Shift+R to reverse)" aria-label="Rotate"><i data-icon="rotate"></i><span>0°</span></button>
+        </section>
+        <section id="materials"><h2>Material</h2><div class="rack"></div></section>
+        <section id="attach"><h2>Attach</h2><div class="rack"></div></section>
+        <section id="tools"><h2>Tools</h2><div class="rack"></div></section>
+      </aside>
+      <div id="frame">
+        <i></i><i></i><i></i><i></i>
+        <div id="field">
+          <canvas id="wall" aria-hidden="true"></canvas>
+          <div id="board" aria-label="Pegboard" tabindex="0" role="application"><canvas id="toys" aria-hidden="true"></canvas></div>
+        </div>
+      </div>
+    </section>
+    <footer>
+      <section id="transport" aria-label="Playback">
+        <button id="pause" title="Pause (Space)" aria-label="Pause"><i data-icon="pause"></i></button>
+        <button id="step" title="Step one frame" aria-label="Step one frame"><i data-icon="step"></i></button>
+        <button id="slow" title="Toggle quarter speed" aria-label="Quarter speed" aria-pressed="false">1×</button>
+      </section>
+      <section id="time" aria-label="Time tape">
+        <div id="label">Pull to rewind</div>
+        <div id="tape" role="slider" tabindex="0" aria-label="Rewind" aria-valuemin="-20" aria-valuemax="0" aria-valuenow="0">
+          <canvas aria-hidden="true"></canvas><div id="head"></div><span id="offset" hidden></span>
+        </div>
+        <output id="readout">Now</output>
+      </section>
+    </footer>
+    <div id="board-menu" class="menu" role="menu" aria-label="Choose a board" hidden></div>
+    <div id="file-menu" class="menu" role="menu" aria-label="Board files" hidden></div>
+    <input type="file" id="import-file" accept=".json,application/json" aria-label="Import a Clatter board" hidden>
+    <div id="toast" role="status"></div>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

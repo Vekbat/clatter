@@ -1,0 +1,472 @@
+@font-face {
+  font-family: Nunito;
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url('@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2');
+}
+:root {
+  --ink: #233f40;
+  --soft: #657472;
+  --teal: #176e63;
+  --sea: #d9eee3;
+  --paper: #f8f7f0;
+  --line: #d4d6ca;
+  --tray: clamp(202px, 15.4vw, 248px);
+  --gap: clamp(16px, 1.6vw, 28px);
+  --rim: clamp(12px, 1.14vw, 20px);
+  --top: clamp(60px, 9.2dvh, 96px);
+  --bottom: clamp(66px, 11dvh, 110px);
+  font-family: Nunito, sans-serif;
+  font-weight: 750;
+  color: var(--ink);
+  background-color: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+* { box-sizing: border-box }
+body, h1, h2 { margin: 0 }
+body { display: grid; height: 100vh; height: 100dvh; place-items: center; overflow: hidden }
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 0;
+  white-space: nowrap;
+}
+button:disabled { opacity: .43; cursor: default }
+button:focus-visible, [tabindex]:focus-visible { outline: 3px solid #2b7167; outline-offset: 3px }
+button:not(:disabled):active { transform: translateY(1px) }
+svg { flex: 0 0 auto }
+#app {
+  width: min(96.3vw, calc((100dvh - var(--top) - var(--bottom) - 2 * var(--rim)) * 16 / 9 + var(--tray) + var(--gap) + 2 * var(--rim)));
+  display: grid;
+  grid-template-rows: var(--top) auto var(--bottom);
+}
+header, footer, .actions, #transport, #time, #label, h1 { display: flex; align-items: center }
+header { gap: var(--gap); font-size: 15px }
+header h1 {
+  width: var(--tray);
+  flex-shrink: 0;
+  font-size: clamp(33px, 2.7vw, 44px);
+  font-weight: 1000;
+  letter-spacing: -1.7px;
+  gap: 8px;
+}
+h1 img { width: 1.09em }
+header button { padding: 0 10px; height: 40px; font-weight: 820 }
+#boards, #step, #slow, #rotate, #sizes, .rack button {
+  background: #fffef9;
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 0 #d4d6ca96;
+}
+#boards { padding: 0 13px; gap: 10px; flex-shrink: 0 }
+#boards svg { width: 18px }
+#boards svg:last-child { width: 15px }
+.actions { margin-left: auto; gap: 3px }
+#hint { font-size: 14px; font-weight: 670; color: var(--soft); line-height: 1.25 }
+#gravity { gap: 5px }
+#gravity b {
+  display: block; width: 33px; height: 20px; border-radius: 12px;
+  background: #a6ada6; position: relative; margin-left: 4px;
+}
+#gravity b::after {
+  content: ''; position: absolute; background: #fffefa; top: 3px; left: 3px;
+  width: 14px; height: 14px; border-radius: 50%;
+}
+#gravity[aria-pressed=true] b { background: var(--teal) }
+#gravity[aria-pressed=true] b::after { left: 16px }
+.separator { height: 23px; margin: 0 5px; width: 1px; background: var(--line) }
+#workshop { display: grid; grid-template-columns: var(--tray) 1fr; gap: var(--gap); align-items: stretch; min-width: 0 }
+#frame {
+  --r: calc(var(--rim) * .31);
+  position: relative;
+  padding: var(--rim);
+  background: #a6b7a8;
+  box-shadow: inset 0 0 0 1px #798e80, inset 0 3px #cddece, 0 3px #748b7c, 0 5px 7px #2d42351f;
+  border-radius: calc(var(--rim) * .88);
+}
+#field {
+  position: relative; aspect-ratio: 16/9;
+  box-shadow: 0 0 0 1px #798e80, 0 2px #d1dfcd;
+  border-radius: var(--r);
+  overflow: visible;
+}
+#frame i {
+  position: absolute;
+  border-radius: 50%;
+  width: calc(var(--rim) * .56); height: calc(var(--rim) * .56);
+  background: #87998b; box-shadow: inset 0 1px 1px #59715f, 0 1px #d3dfca;
+  display: grid; place-items: center;
+}
+#frame i::after { content: ''; width: 68%; height: 1.5px; background: #53695b; transform: rotate(-40deg) }
+#frame i:nth-child(2)::after, #frame i:nth-child(3)::after { transform: rotate(26deg) }
+#frame i:nth-child(1), #frame i:nth-child(3) { left: var(--r) }
+#frame i:nth-child(2), #frame i:nth-child(4) { right: var(--r) }
+#frame i:nth-child(-n+2) { top: var(--r) }
+#frame i:nth-child(n+3) { bottom: var(--r) }
+#board, #wall { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none }
+#board { cursor: grab }
+#board:active { cursor: grabbing }
+aside {
+  display: grid;
+  grid-template-rows: 1.5fr auto 0.77fr 1.05fr 1.05fr;
+  gap: clamp(10px, 1.62dvh, 18px);
+  min-height: 0;
+  container-type: size;
+}
+aside section:not(#adjust) { display: flex; flex-direction: column; gap: 1.1cqh; min-height: 0 }
+h2 { font-size: 14px; letter-spacing: .075em; font-weight: 940; text-transform: uppercase; line-height: 1.22; color: #526863 }
+.rack { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 1.2cqh 8px }
+.rack button { gap: 6px; font-weight: 820; font-size: 14px; min-height: 0; min-width: 0 }
+.rack .art { display: block; width: 39px; height: auto; object-fit: contain; pointer-events: none; flex: 0 0 auto }
+#pieces button { flex-direction: column; gap: 0; touch-action: none }
+#pieces .art { width: clamp(34px, 9.35cqh, 76px) }
+#materials .rack { grid-template-columns: repeat(4, 1fr); column-gap: 3px }
+#materials button {
+  flex-direction: column; font-size: 12px; gap: 2px; border: none; background: transparent; box-shadow: none
+}
+#materials .art { width: clamp(28px, 6.5cqh, 54px) }
+#attach button, #tools button { justify-content: flex-start; padding: 0 4px; gap: 2px }
+#attach [data-tool=peg] { touch-action: none }
+#tools .art { width: clamp(22px, 4.4cqh, 36px); margin: 0 5px }
+#adjust { display: flex; align-items: stretch; height: clamp(32px, 5.7cqh, 46px); gap: 9px; margin-top: -.35cqh }
+#sizes { display: flex; flex: 1; padding: 2px; border-radius: 10px }
+#sizes button { flex: 1; font-size: 14px; border-radius: 7px; font-weight: 890 }
+#sizes button[aria-pressed=true] { background: var(--teal); color: white }
+#rotate { width: 36%; gap: 6px; font-size: 14px; font-weight: 850 }
+#rotate svg { width: 19px }
+.rack button[aria-pressed=true], #materials button[aria-pressed=true], #slow[aria-pressed=true] {
+  background: var(--sea); color: #145e56; border-color: transparent; box-shadow: inset 0 0 0 2px var(--teal), 0 2px #226b5821;
+}
+footer { gap: var(--gap) }
+#transport { width: var(--tray); flex-shrink: 0; gap: 10px; justify-content: space-between }
+#transport button { height: 47px; width: 28% }
+#transport #pause {
+  background: #fffef9; width: 37%; color: var(--teal); border: 1px solid var(--line); box-shadow: 0 2px #d4d6ca96; border-radius: 12px
+}
+#pause svg { width: 26px; height: 26px }
+#slow { font-size: 19px; font-weight: 900 }
+#time { gap: 22px; flex: 1; min-width: 0; font-size: 15px; font-weight: 860 }
+#label { width: 58px; flex-shrink: 0; justify-content: center; gap: 7px; line-height: 1.15; max-width: 58px; font-size: 14px; text-align: center }
+#label svg { width: 19px }
+#readout { width: 4em; text-align: right; font-variant-numeric: tabular-nums }
+#tape {
+  position: relative; flex: 1; height: 44px; min-width: 0; touch-action: none; cursor: ew-resize;
+  outline-offset: 6px;
+}
+#tape::before { content: ''; position: absolute; inset: -7px -9px; touch-action: none }
+#tape canvas {
+  width: 100%; height: 100%; display: block; border-radius: 5px;
+  box-shadow: 0 0 0 1px #b99345, 0 2px 0 1px #bd903c;
+}
+#head {
+  position: absolute; top: -7px; height: 62%; transform: translateX(-50%);
+  width: 21px; border-radius: 6px; background: #ec543d;
+  box-shadow: inset 0 0 0 1px #b53824, inset 0 3px 0 #ff9e7a, 0 2px #af3b2b, 2px 4px 5px #76462a45;
+  display: grid; place-items: center; touch-action: none;
+}
+#head::after { content: ''; height: 43%; width: 2px; border-radius: 4px; background: #af3726; box-shadow: -4px 0 #af3726, 4px 0 #af3726, 1px 0 #fc8a62, -3px 0 #fc8a62, 5px 0 #fc8a62 }
+@media (hover:hover) {
+  button:hover:enabled { background-color: #e8ede4; border-color: #a3b6a9 }
+  .rack button:hover, #materials button:hover, #boards:hover, #rotate:hover, #step:hover, #slow:hover { border-color: #729389; box-shadow: inset 0 0 0 1px #729389 }
+  #transport #pause:hover { background: #e8ede4 }
+  #pieces button:hover .art { transform: translateY(-1px) }
+}
+@media (max-height: 790px), (max-width: 1250px) {
+  :root { --top: 60px; --bottom: 72px; --tray: 198px; --rim: 12px }
+  aside { gap: 1.4cqh }
+  h2 { font-size: 12px }
+  .rack button { font-size: 13px }
+  #materials button { font-size: 11px }
+  #attach .art { width: 34px }
+  #hint { font-size: 12px }
+  header { gap: 12px }
+  header h1 { width: calc(var(--tray) + var(--gap) - 12px) }
+  header button { font-size: 14px; padding: 0 7px }
+}
+#transport #pause[data-scrubbing=true] { color: #903e1c; background: #ffde8f; border-color: #c89639; opacity: 1 }
+#board:focus-visible { outline-offset: -4px }
+#hint { text-wrap: pretty }
+#board-name { text-overflow: ellipsis; overflow: hidden; max-width: 17em }
+#app { position: relative }
+.menu {
+  position: absolute; z-index: 2; top: calc(var(--top) - 8px); left: calc(var(--tray) + var(--gap));
+  padding: 7px; background: #fffef8; border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: 0 6px 20px #12342624; min-width: 240px;
+}
+.menu[hidden] { display: none }
+.menu button { display: flex; text-align: left; justify-content: flex-start; width: 100%; height: 42px; gap: 12px; padding: 0 13px }
+.menu button:hover, .menu button:focus-visible { background: var(--sea) }
+.menu button svg { color: var(--teal) }
+.menu button:not([aria-current=true]) svg.check { visibility: hidden }
+#file-menu { left: auto; right: 0 }
+#toast {
+  position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); bottom: calc(var(--bottom) + 26px);
+  background: #244440; color: white; padding: 10px 16px; border-radius: 9px; font-size: 14px; pointer-events: none;
+  max-width: 88%; width: max-content; text-align: center
+}
+#toast:empty { display: none }
+#rotate, [data-tool] { touch-action: manipulation }
+#pieces [data-tool], #attach [data-tool=peg] { touch-action: none }
+#frame, #field, header, #boards { min-width: 0 }
+#editbar { display: contents }
+@media (max-width: 1180px), (max-height: 660px) {
+  header .actions button span { display: none }
+  header .actions button { width: 36px; padding: 0 }
+  header .actions #gravity { width: 65px; gap: 1px }
+  header .actions #gravity b { margin-left: 0 }
+  #board-name { max-width: 13em }
+}
+@media (max-width: 1090px), (max-height: 660px), (max-aspect-ratio: 6/5) {
+  aside { grid-template-rows: 1fr .82fr 1fr 1fr 1fr; gap: clamp(5px, 2cqh, 10px); align-items: stretch }
+  aside h2 { position: absolute; height: 1px; width: 1px; overflow: hidden; clip-path: inset(50%) }
+  .rack, #materials .rack { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px }
+  .rack button, #attach button, #tools button, #materials .rack button {
+    flex-direction: column; padding: 0; align-items: center; justify-content: center;
+    gap: 0; font-size: clamp(10px, 3.9cqh, 12px); line-height: 1.2; border-radius: 8px;
+  }
+  #adjust { margin: 0; height: auto }
+  #sizes button { font-size: 13px }
+  #pieces .art, #materials .art, #attach .art, #tools .art {
+    width: 93%; height: min(10cqh, 60%); margin: 0;
+  }
+  #tools .art { width: 75%; height: min(9cqh, 54%) }
+  #attach .art { height: min(9.5cqh, 55%) }
+  #tape { height: 36px }
+  #time { font-size: 13px; gap: 14px }
+  #label { font-size: 12px; max-width: 50px }
+  #head { width: 18px; top: -5px; height: 53% }
+}
+@media (min-aspect-ratio: 6/5) and (max-width: 1090px), (min-aspect-ratio: 6/5) and (max-height: 660px) {
+  :root { --tray: clamp(192px, 26vw, 244px); --gap: 12px; --rim: 10px; --top: 56px; --bottom: 66px }
+  body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
+  #app {
+    --room: calc(100dvh - var(--top) - var(--bottom) - 2 * var(--rim) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    width: min(calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)), calc(var(--room) * 16/9 + var(--tray) + var(--gap) + 2 * var(--rim)));
+  }
+  header h1 { width: auto; font-size: 26px; gap: 4px; letter-spacing: -.9px }
+  header { gap: 10px }
+  #boards { gap: 6px; padding: 0 8px; flex-shrink: 0 }
+  #board-name { max-width: 16vw }
+  #hint { font-size: 11px; min-width: 0; text-wrap: balance }
+  #tape { height: 32px }
+  #transport button { height: 40px }
+  #board-menu { left: 96px }
+}
+@media (min-aspect-ratio: 6/5) and (max-height: 460px) {
+  :root { --top: 46px; --bottom: 54px; --rim: 8px; --gap: 9px }
+  header { gap: 7px }
+  header button { height: 36px; border-radius: 8px; font-size: 12px }
+  header .actions { gap: 1px }
+  header .separator { display: none }
+  #label { font-size: 11px; max-width: 44px }
+  #boards { min-width: 88px; flex-shrink: 1 }
+  #board-name { max-width: 13vw }
+  #boards svg:first-child { display: none }
+  #transport { gap: 6px }
+  #transport button { height: 38px }
+  #pause svg { width: 21px; height: 21px }
+  #tape { height: 30px }
+  #time { gap: 11px }
+  #readout { width: 3.65em; font-size: 12px }
+  .menu { top: 43px; padding: 5px; max-height: calc(100dvh - 52px - env(safe-area-inset-bottom)); overflow: auto }
+  .menu button { height: 37px; font-size: 14px }
+  #toast { bottom: 66px }
+}
+@media (min-aspect-ratio: 6/5) and (max-height: 339px), (min-aspect-ratio:6/5) and (max-width:610px) {
+  :root { --top: 42px; --bottom: 48px; --tray: 180px; --rim: 6px; --gap: 6px }
+  #hint { display: none }
+  header .actions button { width: 34px }
+  header h1 { font-size: 23px }
+  #board-name { max-width: 17vw }
+  #sizes { padding: 1px }
+  .rack, #materials .rack { gap: 3px }
+  #rotate { gap: 2px }
+  #rotate svg { width: 15px }
+  #label { display: none }
+  #time { padding-left: 9px }
+}
+@media (max-aspect-ratio: 6/5) {
+  :root { --rim: clamp(7px,2vw,13px) }
+  body { height: auto; min-height: 100dvh; overflow-y: auto; overflow-x: hidden; padding: max(8px,env(safe-area-inset-top)) 0 max(10px,env(safe-area-inset-bottom)) }
+  #app {
+    --row: clamp(46px,7.5dvh,74px);
+    --gap: clamp(7px,1.28dvh,15px);
+    width: min(calc(100vw - 24px), 88dvh, 910px);
+    grid-template-columns: auto minmax(0,1fr) 42px 42px;
+    grid-template-rows: 44px auto auto 48px 44px auto;
+    gap: var(--gap) 5px;
+  }
+  header, .actions, footer, #workshop { display: contents }
+  header h1 { width: auto; gap: 4px; font-size: clamp(23px,6.7vw,34px); letter-spacing: -.9px; padding-right: 5px }
+  #boards { gap: 6px; padding: 0 8px; font-size: 14px; width: 100%; margin: auto 0; height: 40px }
+  #boards svg { width: 16px }
+  #boards svg:last-child { width: 13px }
+  #board-name { max-width: none }
+  .actions #mute, .actions #file { width: 42px; height: 44px; grid-row: 1 }
+  .actions #mute { grid-column: 3 }
+  .actions #file { grid-column: 4 }
+  #hint { display: block; text-align: center; grid-row: 2; grid-column: 1/-1; font-size: clamp(12px,3.1vw,15px); padding: 0 3px; text-wrap: balance; min-height: 2.4em; align-content: center }
+  #frame { grid-area: 3/1/4/-1 }
+  #time { grid-area: 4/1/5/-1; gap: 13px; padding: 0 1px 0 0 }
+  #tape { height: 32px }
+  #transport, #editbar { display: flex; grid-area: 5/1/6/-1; gap: 6px; align-items: center }
+  #transport { width: 48%; justify-self: start }
+  #transport button { height: 42px; width: 32% }
+  #transport #pause { flex: 1 }
+  #pause svg { width: 21px }
+  #slow { font-size: 17px }
+  #editbar { justify-self: end; width: 49%; justify-content: flex-end; gap: 2px }
+  #editbar button { width: 26%; height: 44px }
+  #editbar .separator { display: none }
+  #editbar #gravity { width: 45%; gap: 4px }
+  aside {
+    grid-area: 6/1/7/-1; container-type: normal;
+    grid-template-rows: var(--row) 43px repeat(3,var(--row)); gap: clamp(6px,1dvh,12px);
+  }
+  .rack, #materials .rack { gap: 7px }
+  .rack button, #attach button, #tools button, #materials .rack button { font-size: clamp(12px,3.15vw,15px); gap: 1px }
+  #pieces .art, #materials .art, #attach .art { height: calc(var(--row) * .59); width: 80% }
+  #tools .art { height: calc(var(--row) * .5); width: auto }
+  #attach .art { height: calc(var(--row) * .55); width: 65% }
+  #sizes button, #rotate { font-size: 15px }
+  #board-menu { top: 46px; left: 0; width: 100% }
+  #file-menu { top: 46px }
+  .menu button { height: 46px }
+  #toast { top: 80px; bottom: auto }
+  @media (min-width:600px) {
+    #attach button, #tools button { flex-direction: row; gap: 6px }
+    #attach .art { width: 56px; height: 40px }
+    #editbar .separator { display: block }
+    #editbar button span { display: inline }
+  }
+  @media (max-width:365px), (max-height:695px) {
+    #app { --row: 47px; --gap: 5px; width: calc(100vw - 16px); grid-template-columns: auto minmax(0,1fr) 39px 39px; grid-template-rows: 41px auto auto 42px 40px auto }
+    header h1 { font-size: 22px }
+    #boards { font-size: 12px }
+    #boards svg:first-child { display: none }
+    .actions #mute, .actions #file { width: 39px; height: 40px }
+    #transport button, #editbar button { height: 39px }
+    aside { gap: 6px; grid-template-rows: var(--row) 38px repeat(3,var(--row)) }
+    #hint { font-size: 11.5px }
+    #time { gap: 11px; font-size: 12px }
+    #label { font-size: 11px; max-width: 42px }
+    #tape { height: 29px }
+    #sizes button, #rotate { font-size: 14px }
+  }
+}
+#toys { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); pointer-events: none }
+#wall { border-radius: inherit }
+#pieces button { cursor: grab }
+#pieces button::before {
+  content:''; position: absolute; top: 7px; right: 7px; width: 7px; height: 11px;
+  background: radial-gradient(circle, #597b71 1px, transparent 1.25px) 0 0 / 3.5px 3.7px;
+  opacity: .89;
+}
+#tools .art { color: #315c57; max-height: 27px }
+#hint { color: #455f59; font-weight: 740 }
+@media (min-width:1091px) and (min-height:661px) and (min-aspect-ratio:6/5) {
+  #materials { padding-bottom: 5px }
+}
+
+@media (max-aspect-ratio: 6/5) and (max-height:600px) {
+  body { padding-top: 4px; padding-bottom: 4px }
+  #app { --gap: 4px; --row: 41px; grid-template-rows: 37px auto auto 37px 38px auto }
+  aside { gap: 4px; grid-template-rows: var(--row) 35px repeat(3,var(--row)) }
+  #hint { min-height: 1.3em; font-size: 10.75px }
+  .rack button, #attach button, #tools button, #materials .rack button { font-size: 11px }
+}
+@media (max-aspect-ratio: 6/5) and (min-width:600px) {
+  #app { --row: clamp(54px,6dvh,69px); --gap: 9px }
+}
+
+#head::before {
+  content: ''; position: absolute; bottom:-5px; width: 11px; height: 5px;
+  background: #af3b2b; clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+#offset {
+  position: absolute; bottom: calc(100% + 9px); transform: translateX(-50%);
+  width: max-content; background: #22443f; color: #fffdf4; border-radius: 8px;
+  padding: 2px 8px; font-size: 12px; line-height: 14px; font-variant-numeric: tabular-nums; pointer-events: none;
+}
+@media (max-width: 750px), (max-height: 540px) {
+  #offset { padding: 2px 8px; bottom: calc(100% + 7px) }
+}
+/* Reserve the board first. Share the remaining safe area across the four
+   tray rows, including when Safari expands its address and tab bars. */
+@media (max-aspect-ratio:6/5) and (max-width:599px) {
+  #app {
+    --safe-h: calc(100dvh - max(8px,env(safe-area-inset-top)) - max(10px,env(safe-area-inset-bottom)));
+    --width: min(calc(100vw - 24px),88dvh);
+    --board-h: calc((var(--width) - 2 * var(--rim)) * 9 / 16 + 2 * var(--rim));
+    --gap: clamp(5px,calc((var(--safe-h) - 620px) * .05),11px);
+    --row: clamp(42px,min(7.8dvh, (var(--safe-h) - var(--board-h) - 204px - 9 * var(--gap)) / 4),72px);
+    width: var(--width); grid-template-rows: 44px 32px auto 44px 44px auto;
+  }
+  aside { gap: var(--gap); grid-template-rows: var(--row) 40px repeat(3,var(--row)) }
+  #hint { min-height: 0 }
+  #transport button { height: 40px }
+  #tape { height: 32px }
+}
+@media (max-aspect-ratio:6/5) and (max-height:650px), (max-aspect-ratio:6/5) and (max-width:350px) {
+  body { padding: max(4px,env(safe-area-inset-top)) 0 max(4px,env(safe-area-inset-bottom)) }
+  #app {
+    --gap: 4px; --row: 41px; --width: calc(100vw - 16px);
+    grid-template-rows: 37px auto auto 37px 38px auto;
+  }
+  aside { grid-template-rows: var(--row) 35px repeat(3,var(--row)) }
+  #transport button { height: 37px }
+  #hint { min-height: 1.3em; font-size: 10.75px }
+  #tape { height: 29px }
+}
+
+@media (min-width:660px) and (min-height:300px) and (max-height:339px) {
+  #hint { display: block; font-size: 10.5px; max-height: 40px; overflow: hidden }
+}
+
+/* Separate piece options from attachments and tools without nested panels. */
+#attach, #tools { position: relative }
+#attach::before, #tools::before {
+  content:''; position:absolute; top: -0.85cqh; left:0; right:0;
+  height:1px; background:#bac9bc; pointer-events:none;
+}
+@media (max-aspect-ratio: 6/5) {
+  #attach::before, #tools::before { top: calc(var(--gap) * -.45) }
+  #pieces button::before { right: 5px; top: 5px }
+}
+@media (max-width:1090px), (max-height:660px) {
+  #pieces button::before { right: 4px; top: 4px; transform: scale(.86); transform-origin: top right }
+}
+@media (min-aspect-ratio:6/5) and (max-height:530px) {
+  #pieces button::before { transform: scale(.7); right: 2px; top: 2px }
+  #pieces .art { width: 76% }
+}
+#tape[data-inset=true] #head {
+  width: 14px; top: 1px; height: clamp(10px,calc(100% - 20px),13px); border-radius: 3px;
+}
+#tape[data-inset=true] #head::before { bottom:-4px; height:4px; width:8px }
+#tape[data-inset=true] #head::after { height:55%; width:1.5px }
+/* On shallow layouts put the release cue and readout beside the track so
+   scrubbing never covers the bottom row of toys. */
+@media (min-width:1251px) and (min-height:791px) and (min-aspect-ratio:6/5) {
+  footer { padding-top: 16px }
+}
+@media (max-width:1250px), (max-height:790px), (max-aspect-ratio:6/5) {
+  #offset { display:none }
+  #time:has(#offset:not([hidden])) #readout {
+    background:#21443e; color:#fffdf4; padding:3px 0; border-radius:5px; text-align:center;
+  }
+  #time:has(#offset:not([hidden])) #label { color: #8d3b25 }
+}
