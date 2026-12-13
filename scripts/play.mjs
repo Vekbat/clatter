@@ -103,8 +103,9 @@ await browserRun(async (browser, url) => {
   // Reset before playing the new edit still goes to the previous arrangement.
   await page.click('#reset')
   assert.deepEqual(await board(),arranged)
-  await page.click('#undo')
-  assert.deepEqual(await saved(),data)
+  await page.locator('#undo').focus()
+  await page.keyboard.press('Space')
+  assert.deepEqual(await saved(),data,'Space on focused Undo restores the previous arrangement')
   await page.click('#pause')
   assert.deepEqual((await saved()).start,data.board)
   await step(1201)

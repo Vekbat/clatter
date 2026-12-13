@@ -233,6 +233,29 @@ await browserRun(async(browser,url)=>{
     }
     assert.equal((await stats()).count,0)
     assert.ok(await page.locator('#undo').isDisabled())
+    // Two edits expose a duplicate compatibility click. Suppress that click
+    // on the second tap to reproduce the hosted down/up-without-click trace.
+    const undo = page.locator('#undo')
+    const center = await undo.evaluate(el => {
+      const r = el.getBoundingClientRect()
+      return {x:r.x+r.width/2,y:r.y+r.height/2}
+    })
+    const start = {x:tray.x+tray.width/2,y:tray.y+tray.height/2}
+    await drag(start,from)
+    await drag(start,await position(page,7,3))
+    assert.equal((await stats()).count,2)
+    await touch('touchStart',center)
+    await touch('touchMove',from)
+    await touch('touchEnd')
+    assert.equal((await stats()).count,2, 'Dragging off Undo must cancel the tap')
+    await undo.tap()
+    assert.equal((await stats()).count,1, 'One tap must undo exactly one edit')
+    await undo.evaluate(el => {
+      el.addEventListener('touchstart', e => e.preventDefault(), {once:true,passive:false})
+    })
+    await undo.tap()
+    assert.equal((await stats()).count,0, 'Undo must work even without a compatibility click')
+    assert.ok(await undo.isDisabled())
     console.log('Chromium touch drag from tray, throw, pull back, resume and Undo OK',width,height)
   }
   assert.deepEqual(errors,[])

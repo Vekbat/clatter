@@ -246,7 +246,28 @@ files(() => ({ ...sim.board(), paused: game.paused, slow: game.slow }), ({paused
 pause.onclick = toggle
 button('step').onclick = singleStep
 button('slow').onclick = () => { game.slow = !game.slow; changed() }
-button('undo').onclick = undo
+const undoButton = button('undo')
+undoButton.onclick = undo
+// After a tape drag Chromium can deliver a full tap without a click.
+// Handle a single finger's release and cancel its compatibility click so
+// one tap never consumes two edits. Mouse and keyboard keep native clicks.
+let undoTouch: Touch | undefined
+undoButton.addEventListener('touchstart', e => {
+  undoTouch = !undoButton.disabled && e.touches.length === 1 ? e.touches[0] : undefined
+})
+undoButton.addEventListener('touchmove', e => {
+  const finger = e.touches[0]
+  if (undoTouch && (e.touches.length !== 1 ||
+    Math.hypot(finger.clientX - undoTouch.clientX, finger.clientY - undoTouch.clientY) > 10)) undoTouch = undefined
+})
+undoButton.addEventListener('touchcancel', () => { undoTouch = undefined })
+undoButton.addEventListener('touchend', e => {
+  const start = undoTouch, end = e.changedTouches[0]
+  undoTouch = undefined
+  if (!e.cancelable || !start || start.identifier !== end.identifier || e.touches.length) return
+  e.preventDefault()
+  if (undoButton.contains(document.elementFromPoint(end.clientX, end.clientY))) undoButton.click()
+}, { passive: false })
 button('gravity').onclick = () => { input.abort(); game.edit({ kind: 'gravity' }) }
 button('reset').onclick = () => load()
 menu('boards', 'board-menu', () => choices.map(key => ({
@@ -259,6 +280,8 @@ document.addEventListener('keydown', e => {
     if (!e.repeat) undo()
   } else if (!e.metaKey && !e.ctrlKey && !e.altKey) {
     if (e.code === 'Space') {
+      // A focused Undo button owns Space, just as it owns Enter.
+      if (e.target === undoButton) return
       e.preventDefault()
       if (!e.repeat) toggle()
     } else if (e.key === 'Escape') {
