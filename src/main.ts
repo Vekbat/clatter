@@ -280,6 +280,8 @@ document.addEventListener('keydown', e => {
     if (!e.repeat) undo()
   } else if (!e.metaKey && !e.ctrlKey && !e.altKey) {
     if (e.code === 'Space') {
+      // A focused Undo button owns Space, just as it owns Enter.
+      if (e.target === undoButton) return
       e.preventDefault()
       if (!e.repeat) toggle()
     } else if (e.key === 'Escape') {
