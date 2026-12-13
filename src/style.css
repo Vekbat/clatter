@@ -426,6 +426,13 @@ footer { gap: var(--gap) }
     --gap: 4px; --row: 41px; --width: calc(100vw - 16px);
     grid-template-rows: 37px auto auto 37px 38px auto;
   }
+  /* Leave 112px for controls, 215px for the tray, 20px for gaps and
+     27px for two hint lines. Keep the full tray width on short phones. */
+  #frame {
+    --space: calc(100dvh - max(4px,env(safe-area-inset-top)) - max(4px,env(safe-area-inset-bottom)) - 374px - 2 * var(--rim));
+    width: min(100%, calc(max(276px, var(--space) * 16 / 9) + 2 * var(--rim)));
+    justify-self: center;
+  }
   aside { grid-template-rows: var(--row) 35px repeat(3,var(--row)) }
   #transport button { height: 37px }
   #hint { min-height: 1.3em; font-size: 10.75px }

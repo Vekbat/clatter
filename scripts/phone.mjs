@@ -4,7 +4,8 @@ import { browserRun, launchBoard, position } from './browser.mjs'
 
 const phone = devices['iPhone 13']
 const sizes = [[390,844],[844,390],[390,664],[844,320],[320,568],[667,375],
-  [375,628],[430,740],[932,430],[568,260],[768,1024],[1024,768]]
+  [375,628],[430,740],[932,430],[568,260],[768,1024],[1024,768],
+  [382,580],[580,382],[375,580],[390,568],[594,368],[678,340]]
 const errors = []
 function watch(page) {
   page.on('pageerror',e => { console.error(e); errors.push(e) })
@@ -137,10 +138,10 @@ await browserRun(async (browser,url) => {
     watch(page)
     await launchBoard(page,url,'?board=catapult&frames=150')
     await checkLayout(page,width,height)
-    if (index<6) {
+    if (index<6 || index>=12) {
       await launchBoard(page,url,'?frames=0')
       await tapChecks(page)
-      if (index===0) {
+      if (index===0 || index===12) {
         const before = await page.evaluate(()=>window.clatter.save())
         await page.setViewportSize({width:height,height:width})
         await checkLayout(page,height,width)
