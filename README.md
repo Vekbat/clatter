@@ -45,3 +45,7 @@ ENGINE=chromium npm run test:sound
 Use `ENGINE=webkit` for WebKit or `CLATTER_URL` to test a running site. The phone checks simulate touch in portrait and landscape. Run `npm run test:time` and `npm run test:performance` locally with Google Chrome for scrub latency and frame rate. `npm run capture` writes screenshots to the ignored `reviews/` folder.
 
 Clatter uses [Rapier](public/Rapier-LICENSE.txt) for physics and [Nunito](public/Nunito-OFL.txt) for type. Sounds are generated in the browser.
+
+## Licence
+
+MIT. See [`LICENSE`](LICENSE). Rapier and Nunito keep their own licences, linked above.
