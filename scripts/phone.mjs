@@ -161,6 +161,13 @@ await browserRun(async(browser,url)=>{
     document.addEventListener('pointermove', e => {
       if (e.pointerType==='touch') window.lastTouch = [e.clientX,e.clientY]
     })
+    // Kept for the failure report below. On a hosted runner the Undo tap
+    // has once left the piece in place, and the cause is not yet known.
+    window.touchLog = []
+    for (const type of ['pointerdown','pointerup','pointercancel','click']) {
+      document.addEventListener(type, e => window.touchLog.push([type, e.pointerType||'-',
+        e.target.closest?.('[id]')?.id||e.target.tagName, Math.round(e.clientX), Math.round(e.clientY)].join(' ')), true)
+    }
   })
   const cdp = await page.context().newCDPSession(page)
   const touch = (type,p) => cdp.send('Input.dispatchTouchEvent',{
@@ -215,7 +222,13 @@ await browserRun(async(browser,url)=>{
     assert.equal((await stats()).behind,0)
     assert.equal(await page.evaluate(()=>window.scrollY),0)
     await page.locator('#undo').tap()
-    assert.equal((await stats()).count,0)
+    const undone = await stats()
+    if (undone.count !== 0) {
+      console.error('Undo tap left', undone.count, 'piece(s) at frame', undone.frame, 'of', undone.latest,
+        'Undo enabled', await page.locator('#undo').isEnabled())
+      console.error((await page.evaluate(()=>window.touchLog)).join('\n'))
+    }
+    assert.equal(undone.count,0)
     assert.ok(await page.locator('#undo').isDisabled())
     console.log('Chromium touch drag from tray, throw, pull back, resume and Undo OK',width,height)
   }
